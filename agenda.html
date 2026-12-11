@@ -1,0 +1,174 @@
+﻿<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#150e20">
+    <title>Un mundo contigo</title>
+    <link rel="stylesheet" href="./%23agenda.css">
+    <script src="./arcade.js" defer></script>
+    <script src="./puzzle.js" defer></script>
+    <script src="./agenda.js" defer></script>
+    <script src="./musica.js" defer></script>
+</head>
+
+<body>
+    <main class="shell">
+        <header class="topbar">
+            <div class="brand"><span class="pixel-heart" aria-hidden="true"></span> <span>Un mundo contigo</span></div>
+            <div class="audio-controls" role="group" aria-label="Música">
+                <button class="sound" type="button"><span class="pixel-note" aria-hidden="true"></span><span id="sound-label">Activar música</span></button>
+                <button class="mute" type="button" aria-label="Silenciar música" aria-pressed="false">
+                    <span class="pixel-speaker" aria-hidden="true"></span><span>Silenciar</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Escenario horizontal con capas para el paisaje, los personajes y los efectos. -->
+        <section class="stage" aria-labelledby="scene-title">
+            <canvas class="background" aria-hidden="true"></canvas>
+            <div class="shade" aria-hidden="true"></div>
+            <div class="petals" aria-hidden="true"></div>
+            <div class="companions">
+                <!-- Las piezas de cada sprite se animan de forma independiente. -->
+                <div class="travelers" aria-hidden="true">
+                    <span class="pixel-heart floating-heart"></span>
+                    <i class="pixel-seat"></i>
+                    <div class="sprite sprite-plum">
+                        <i class="leg leg-left"></i><i class="leg leg-right"></i>
+                        <i class="arm arm-left"></i><i class="torso"><i class="outfit-detail"></i></i><i class="arm arm-right"></i>
+                        <i class="head"><canvas class="portrait" width="24" height="23"></canvas><i class="eyes"></i></i>
+                    </div>
+                    <div class="sprite sprite-rose">
+                        <i class="leg leg-left"></i><i class="leg leg-right"></i>
+                        <i class="arm arm-left"></i><i class="torso"><i class="outfit-detail"></i></i><i class="arm arm-right"></i>
+                        <i class="head"><canvas class="portrait" width="24" height="23"></canvas><i class="eyes"></i></i>
+                    </div>
+                </div>
+                <p class="dialogue" id="greeting" role="status" hidden></p>
+                <button class="greet" type="button" aria-controls="greeting"><span aria-hidden="true">✦</span> Saludar</button>
+            </div>
+
+            <div class="story" aria-live="polite">
+                <p class="eyebrow" id="scene-label"><span aria-hidden="true">✦</span> Una aventura para dos</p>
+                <h1 id="scene-title">Un mundo<br><em>contigo</em></h1>
+                <p class="message" id="scene-message">Nueve recuerdos y cuatro retos nos esperan. Al final, guardé algo para ti.</p>
+            </div>
+
+            <!-- Los retos y los premios ocupan el mismo escenario panorámico. -->
+            <section class="arcade" aria-labelledby="arcade-title" hidden>
+                <h2 id="arcade-title"></h2>
+                <p id="arcade-instructions"></p>
+                <canvas id="board" width="320" height="128" aria-hidden="true"></canvas>
+                <p id="arcade-status" role="status"></p>
+                <div class="arcade-buttons">
+                    <button id="arcade-start" type="button">Empezar reto</button>
+                    <button type="button" data-move="left" aria-label="Mover a la izquierda" hidden>←</button>
+                    <button type="button" data-move="jump" hidden>Saltar ↑</button>
+                    <button type="button" data-move="right" aria-label="Mover a la derecha" hidden>→</button>
+                    <button type="button" data-move="1" aria-label="1. Estrella" hidden>1 ★</button>
+                    <button type="button" data-move="2" aria-label="2. Luna" hidden>2 ☾</button>
+                    <button type="button" data-move="3" aria-label="3. Corazón" hidden>3 ♥</button>
+                </div>
+            </section>
+
+            <section class="arcade puzzle" aria-labelledby="puzzle-title" hidden>
+                <h2 id="puzzle-title">Un recuerdo en piezas</h2>
+                <p>Toca dos piezas para intercambiarlas y reconstruir la imagen.</p>
+                <div class="puzzle-layout">
+                    <div class="puzzle-board" role="group" aria-label="Rompecabezas de nueve piezas"></div>
+                    <figure class="puzzle-finale" hidden>
+                        <img src="./aventura-assets/rompecabezas-pareja.jpg" alt="La pareja abrazada junto al lago bajo la luna">
+                        <div class="puzzle-fireflies" aria-hidden="true"></div>
+                        <figcaption>De todos mis recuerdos, mis favoritos son contigo</figcaption>
+                    </figure>
+                    <figure id="puzzle-preview" class="puzzle-preview" hidden>
+                        <img src="./aventura-assets/rompecabezas-pareja.jpg" alt="La pareja abraza sus hombros junto a un lago iluminado por la luna" loading="lazy">
+                        <figcaption>Imagen de referencia</figcaption>
+                    </figure>
+                </div>
+                <p id="puzzle-status" role="status" tabindex="-1"></p>
+                <div class="arcade-buttons">
+                    <button class="puzzle-hint" type="button" aria-controls="puzzle-preview" aria-expanded="false">Ver imagen</button>
+                    <button class="puzzle-reset" type="button">Mezclar piezas</button>
+                </div>
+            </section>
+
+            <section class="reward" aria-labelledby="reward-title" tabindex="0" hidden>
+                <h2 id="reward-title"></h2>
+                <div id="reward-gate" hidden>
+                    <p id="gate-status" role="status"></p>
+                    <button id="review" type="button">Volver a lo que falta</button>
+                </div>
+                <div id="letter-reward" hidden>
+                    <div class="shore-letter">
+                        <canvas id="tide-board" width="320" height="128" role="img" aria-label="Escena pixelada de una playa con un mensaje y una botella"></canvas>
+                        <p id="tide-status" role="status"></p>
+                        <button class="shore-start" type="button">Ver la sorpresa</button>
+                        <button class="shore-skip" type="button" hidden>Ir a la carta</button>
+                    </div>
+                    <article id="letter" class="letter" tabindex="-1" hidden>
+                        <h3>Para ti, mi persona favorita</h3>
+                        <p>Me enamoran las cosas que solo noto cuando estoy contigo. La cara que pones antes de reírte, la forma en que una conversación contigo puede durar horas y cómo un día cualquiera se convierte en uno que quiero recordar.</p>
+                        <p>Me gusta que podamos estar en silencio y seguir sintiéndonos cerca. Cuando tengo algo bonito que contar, pienso en ti. Y en los días difíciles, saber que puedo tomar tu mano me da ganas de intentarlo una vez más.</p>
+                        <p>Quiero seguir haciendo espacio para ti en mi vida. Para los planes que nos ilusionan, las escapadas que todavía imaginamos y esas tardes en las que lo único que necesitamos es estar en compañía.</p>
+                        <p>Te quiero tal como eres. Gracias por compartir este pedacito de mundo conmigo.</p>
+                        <div class="delivery">
+                            <span class="pixel-cake" aria-hidden="true"></span>
+                            <span class="pixel-gift" aria-hidden="true"></span>
+                            <strong>Un pastel para compartir y un regalo para ti.</strong>
+                        </div>
+                    </article>
+                </div>
+                <button class="ticket-envelope" type="button" aria-label="Abrir sobre de tickets" aria-controls="ticket-list" aria-expanded="false" hidden>
+                    <span class="ticket-flap" aria-hidden="true"></span>
+                    <span class="ticket-stamp" aria-hidden="true">TICKET</span>
+                </button>
+                <ol class="tickets" id="ticket-list" tabindex="-1" hidden>
+                    <li><strong>Cena donde tú quieras</strong><span>Elige el restaurante. Yo hago la reserva y pago la cuenta.</span></li>
+                    <li><strong>Una cita a tu medida</strong><span>Tú eliges el lugar, el día y el plan. Yo me encargo de organizarlo.</span></li>
+                    <li><strong>Helados de autor</strong><span>Te invito dos sabores. El segundo me lo eliges a mí.</span></li>
+                    <li><strong>Maratón en pijama</strong><span>Tu película favorita, tu botana y el mejor sitio del sofá.</span></li>
+                    <li><strong>Atardecer con picnic</strong><span>Elige dónde verlo. Yo llevo el mantel y algo rico.</span></li>
+                    <li><strong>Vale por tus flores favoritas</strong><span>Dime cuáles son. Un día cualquiera llegarán de sorpresa.</span></li>
+                    <li><strong>Desayuno en la cama</strong><span>Pide tu desayuno favorito. El café y lavar los platos corren por mi cuenta.</span></li>
+                    <li><strong>Un beso de película</strong><span>Canjeable al salir del cine o bajo el primer farol que encontremos.</span></li>
+                    <li><strong>Museo con postre</strong><span>Tú eliges la exposición. Yo invito las entradas y el postre.</span></li>
+                    <li><strong>Una canción para bailar</strong><span>Escógela y bailamos en la sala con las luces bajitas.</span></li>
+                    <li><strong>Fotos de los dos</strong><span>Paseamos por donde quieras e imprimo tu foto favorita.</span></li>
+                    <li><strong>Cena hecha por mí</strong><span>Pídeme un plato. Yo cocino y dejo la cocina limpia.</span></li>
+                    <li><strong>Abrazo sin reloj</strong><span>Para cuando el día pese un poquito más. Dura lo que tú quieras.</span></li>
+                    <li><strong>Una tarde de juegos</strong><span>Escoge la consola o el juego de mesa. Yo preparo la merienda.</span></li>
+                    <li><strong>Escapada de un día</strong><span>Tú señalas el destino. Yo busco la ruta y preparo el desayuno para llevar.</span></li>
+                    <li><strong>Librería sin prisa</strong><span>Elige un libro que te dé curiosidad. Te lo regalo y luego buscamos un café.</span></li>
+                    <li><strong>Entradas para dos</strong><span>Escoge una película, una obra o un espectáculo. Yo invito las entradas.</span></li>
+                    <li><strong>Tarde de lluvia</strong><span>Te preparo una bebida caliente. Tú eliges si hablamos o si solo escuchamos llover.</span></li>
+                    <li><strong>Noche de estrellas</strong><span>Yo llevo la manta y una bebida caliente. Tú eliges el sitio.</span></li>
+                    <li><strong>Tu plan pendiente</strong><span>Dime qué lugar llevamos tiempo diciendo que vamos a conocer. Hoy le ponemos fecha.</span></li>
+                </ol>
+                <p id="thank-you" hidden>Por recorrer este mundo conmigo. Te quiero.</p>
+            </section>
+            <div class="confetti" aria-hidden="true"></div>
+            <div class="balloons" aria-hidden="true"></div>
+            <button class="collect" type="button" hidden><span class="pixel-heart" aria-hidden="true"></span> <span
+                    id="collect-label">Recoger recuerdo</span></button>
+            <p class="location" aria-hidden="true"><span>◇</span> <span id="location-name">Pradera del amanecer</span>
+            </p>
+        </section>
+
+        <!-- La navegación y el inventario permanecen disponibles durante todo el recorrido. -->
+        <nav class="controls" aria-label="Navegación de la aventura">
+            <button class="back" type="button" disabled><span aria-hidden="true">←</span> Atrás</button>
+            <div class="inventory">
+                <div class="slots" aria-hidden="true"></div>
+                <span id="progress" role="status">0 de 9 recuerdos · 0 de 4 retos</span>
+            </div>
+            <button class="next" type="button"><span id="next-label">Jugar</span> <span
+                    aria-hidden="true">→</span></button>
+        </nav>
+        <audio id="game-music" src="./aventura-assets/musica.m4a" preload="none" loop></audio>
+    </main>
+</body>
+
+</html>
