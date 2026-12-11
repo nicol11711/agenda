@@ -2,7 +2,7 @@
 
 ## Un mundo contigo
 
-Juego web romántico para compartir con cualquier pareja. Abre agenda.html directamente en el navegador. #agenda.css contiene los estilos, agenda.js gestiona la aventura y arcade.js concentra la lógica y el dibujo de los retos de arcade. puzzle.js administra el tablero del rompecabezas. Los paisajes, la lógica y la música son locales. musica.js controla la pista musica.m4a extraída del video proporcionado.
+Juego web romántico para compartir con cualquier pareja. Abre agenda.html directamente en el navegador. agenda.css contiene los estilos, agenda.js gestiona la aventura y arcade.js concentra la lógica y el dibujo de los retos de arcade. puzzle.js administra el tablero del rompecabezas. Los paisajes, la lógica y la música son locales. musica.js controla la pista musica.m4a extraída del video proporcionado.
 
 La ruta panorámica tiene nueve recuerdos y cuatro retos. Cada parada ilustrada tiene su propio paisaje. Entre las paradas nuevas están el cine, el museo, el picnic junto al sauce, el muelle, la heladería y el circo. Atrás y Siguiente permiten recorrer la ruta. Los recuerdos y las victorias se conservan durante la visita.
 
